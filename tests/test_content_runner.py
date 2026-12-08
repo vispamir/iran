@@ -320,6 +320,31 @@ sys.exit(int(os.environ.get('FIXTURE_EXIT', '0')))
             with self.assertRaises(KeyboardInterrupt):
                 module.execute(['unused'], 'fixture', self.root / 'stdout.log', self.root / 'stderr.log', 10)
 
+    def test_audit_uses_actual_instants_and_stable_ties_for_versions(self):
+        spec = importlib.util.spec_from_file_location('audit_versions', ROOT / 'scripts/audit-content-batches.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        state = self.state()
+        for term in state['terms']:
+            term.update(state='ready_for_review', output_file='content/a/pages.json')
+        state['terms'][0]['output_file'] = 'content/z/pages.json'
+        (self.root / 'schedule-terms.json').write_text(json.dumps(state))
+        older = copy.deepcopy(self.pages)
+        older[0].update(editorial_status='needs_research', updated_at='2026-10-27T12:00:00+03:30')
+        newer = copy.deepcopy(self.pages[0])
+        newer['updated_at'] = '2026-10-27T10:00:00Z'
+        same_instant = copy.deepcopy(older[0])
+        same_instant['updated_at'] = '2026-10-27T13:30:00+03:30'
+        for directory, pages in [('a', older), ('z', [newer]), ('zz', [same_instant])]:
+            file = self.root / 'content' / directory / 'pages.json'
+            file.parent.mkdir(parents=True)
+            file.write_text(json.dumps(pages))
+        report = module.audit(self.root)
+        self.assertEqual(report['content_states'], {'ready_for_review': 3})
+        self.assertEqual(report['state_mismatches'], [])
+        self.assertEqual(len(report['duplicate_pages']), 2)
+        self.assertTrue(report['coverage_complete'])
+
 
 if __name__ == '__main__':
     unittest.main()

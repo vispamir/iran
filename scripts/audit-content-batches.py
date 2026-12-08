@@ -26,9 +26,13 @@ def audit(root=ROOT):
             runner.validate(candidates, {'page_ids': [p['page_id'] for p in candidates]}, rows, schedule['as_of_date'])
             for page in candidates:
                 pid = page['page_id']
-                if pid in pages:
+                previous = pages.get(pid)
+                if previous is not None:
                     duplicates.append({'page_id': pid, 'file': relative})
-                if pid not in pages or page['updated_at'] > pages[pid]['page']['updated_at']:
+                if previous is None or (
+                    datetime.fromisoformat(page['updated_at'].replace('Z', '+00:00')) >
+                    datetime.fromisoformat(previous['page']['updated_at'].replace('Z', '+00:00'))
+                ):
                     pages[pid] = {'page': page, 'file': relative}
         except (OSError, ValueError, KeyError, TypeError) as exc:
             invalid.append({'file': relative, 'error': str(exc)})
