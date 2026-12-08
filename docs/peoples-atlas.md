@@ -12,17 +12,11 @@ Background reading is linked beside each profile: Encyclopaedia Iranica, Univers
 
 ## Artwork
 
-Built-in `image_gen` generated fourteen independent images: one gathering and thirteen woman/man pairs, with uncovered hair, distinct poses, individually varied natural appearances and contemporary regional textile references. Exact prompts are saved in `docs/peoples-image-prompts.json`.
+The thirteen profile couples now use photorealistic, reference-informed portraits generated with the built-in `image_gen` tool. Each supplied reference informs individual complexion, facial structure and hair texture; the couples have distinct poses and traditional regional clothing. These are imagined people, not documentary photographs or a claim that one appearance represents an entire community. The hero gathering is unchanged.
 
-`public/images/peoples/` contains RGBA PNG originals and transparent SVG vectorizations. SVGs contain real vector paths, not embedded raster images. The individual pairs use SVG on the page; the hero uses the PNG through Next Image for responsive optimization. Its SVG is also supplied. No runtime external image/font/CDN dependencies are introduced.
+Exact shared and individual prompts, reference filenames and output paths are saved in `docs/peoples-couple-prompts-v2.json`. The final 1024 × 1536 transparent WebP assets are `public/images/peoples/{id}-couple-v2.webp`, linked explicitly through each community’s `portrait` field. WebP conversion preserves the generated alpha at full alpha quality. Next Image serves responsive, lazily loaded portraits.
 
-To reproduce vectorization in an isolated Python environment with `vtracer==0.6.12` installed:
-
-```sh
-python scripts/peoples/vectorize.py public/images/peoples/*.png
-```
-
-The script preserves PNG masters. It follows the original generated alpha rather than painting a background.
+Shadows are subtle contact shadows already in the generated alpha. No CSS background, glow or extra shadow is added behind the couples, so the same image works on the page’s cream and dark green surfaces. Prior SVG and WebP assets remain available.
 
 ## Interaction and accessibility
 
@@ -30,9 +24,16 @@ Scrolling selects the profile crossing the reading line and updates the map, cap
 
 ## Validation
 
+### V2 portrait refresh
+
+- All 27 tests, TypeScript and the Next.js 16.5.1 production build passed.
+- All thirteen 1024 × 1536 assets have real alpha, transparent corners and solid subjects; these checks are part of the automated suite.
+- Production browser QA loaded every portrait at 390px, 820px and 1440px in both themes, with no horizontal overflow or browser runtime errors.
+- Light/dark review galleries: `artifacts/peoples/couples-v2-light.png` and `artifacts/peoples/couples-v2-dark.png`.
+
 Use `npm run typecheck`, `npm run build` and `npm test`. Browser QA should cover map selection, previous/next wraparound, manual scroll synchronization, direct hash entry, portrait loading, light/dark contrast, desktop/tablet/mobile composition, horizontal overflow and reduced motion. A standalone production preview requires `.next/static` and `public` next to `.next/standalone/server.js`; do not use `next start` for this configuration.
 
-### Verified in this implementation
+### Original atlas validation (before the v2 portrait refresh)
 
 - Production build generated 1,756 pages including `/peoples/`; TypeScript passed.
 - All 26 Node tests passed, including complete thirteen-identity coverage and real SVG asset validation.
