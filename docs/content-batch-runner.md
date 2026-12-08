@@ -87,3 +87,8 @@ research gaps. A backend failure stops new work; already active batches are
 collected before exit. Ctrl-C or SIGTERM terminates active runners and saves their
 states before releasing the main schedule lock. This is a foreground command,
 not an unattended deployment job; audit and verify content before publishing.
+
+The audit's `batch_states` reflects recorded schedule states, not a live process
+inventory. `stale_active_records` separately lists active-state records unchanged
+for over 24 hours; these can be leftovers from an interrupted historical run.
+The current coordinator's start/finish log identifies its actual worker slots.

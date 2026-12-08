@@ -2,6 +2,7 @@
 """Read-only coverage audit using the same validation gate as the batch runner."""
 import argparse
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 import fcntl
 import importlib.util
 import json
@@ -43,6 +44,17 @@ def audit(root=ROOT):
         recorded = term.get('output_file')
         if recorded and not (root / recorded).exists():
             stale.append({'page_id': pid, 'recorded': recorded, 'actual': pages[pid]['file']})
+    stale_active = []
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    for batch in schedule['batches']:
+        if batch['state'] in runner.ACTIVE:
+            updated = batch.get('updated_at', batch.get('started_at'))
+            try:
+                parsed = datetime.fromisoformat(updated.replace('Z', '+00:00'))
+            except (AttributeError, ValueError):
+                continue
+            if parsed.tzinfo is not None and parsed < cutoff:
+                stale_active.append({'batch_id': batch['batch_id'], 'updated_at': updated})
     return {
         'total_pages': len(rows), 'valid_content_pages': len(pages),
         'content_states': dict(Counter(v['page']['editorial_status'] for v in pages.values())),
@@ -50,6 +62,7 @@ def audit(root=ROOT):
         'missing_count': len(missing), 'missing_pages': missing,
         'invalid_files': invalid, 'duplicate_pages': duplicates,
         'state_mismatches': mismatches, 'stale_output_paths': stale,
+        'stale_active_records': stale_active,
         'coverage_complete': not missing and not invalid and not mismatches,
     }
 
@@ -86,6 +99,6 @@ if __name__ == '__main__':
     else:
         for key in ('total_pages', 'valid_content_pages', 'missing_count', 'content_states', 'batch_states', 'coverage_complete'):
             print(f'{key}: {report[key]}')
-        for key in ('invalid_files', 'duplicate_pages', 'state_mismatches', 'stale_output_paths'):
+        for key in ('invalid_files', 'duplicate_pages', 'state_mismatches', 'stale_output_paths', 'stale_active_records'):
             print(f'{key}: {len(report[key])}')
     sys.exit(1 if args.require_complete and not report['coverage_complete'] else 0)

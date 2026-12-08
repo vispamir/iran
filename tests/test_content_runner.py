@@ -242,6 +242,12 @@ sys.exit(int(os.environ.get('FIXTURE_EXIT', '0')))
         self.assertEqual(report['missing_count'], 3)
         self.assertEqual(len(report['invalid_files']), 1)
         self.assertFalse(report['coverage_complete'])
+        state['batches'][0].update(state='researching', updated_at='2000-01-01T00:00:00Z')
+        snapshot = json.dumps(state)
+        (self.root / 'schedule-terms.json').write_text(snapshot)
+        report = module.audit(self.root)
+        self.assertEqual(report['stale_active_records'], [{'batch_id': 'batch-0001', 'updated_at': '2000-01-01T00:00:00Z'}])
+        self.assertEqual((self.root / 'schedule-terms.json').read_text(), snapshot)
 
     def worker_fixture(self, workers='3', delay='2', error=None):
         state = self.state()
