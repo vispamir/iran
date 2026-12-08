@@ -308,6 +308,18 @@ sys.exit(int(os.environ.get('FIXTURE_EXIT', '0')))
         self.assertEqual([b['state'] for b in self.state()['batches']], ['blocked'] * 3)
         self.assertEqual(self.state()['summary']['blocked'], 3)
 
+    def test_interrupt_is_preserved_when_child_has_already_exited(self):
+        from unittest.mock import Mock, patch
+        spec = importlib.util.spec_from_file_location('runner_unit', RUNNER)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        child = Mock(pid=123)
+        child.communicate.side_effect = KeyboardInterrupt()
+        child.wait.return_value = 0
+        with patch.object(module.subprocess, 'Popen', return_value=child), patch.object(module.os, 'killpg', side_effect=ProcessLookupError()):
+            with self.assertRaises(KeyboardInterrupt):
+                module.execute(['unused'], 'fixture', self.root / 'stdout.log', self.root / 'stderr.log', 10)
+
 
 if __name__ == '__main__':
     unittest.main()

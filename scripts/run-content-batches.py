@@ -202,11 +202,17 @@ def execute(command, prompt, stdout, stderr, timeout):
         try:
             child.communicate(prompt, timeout=timeout)
         except BaseException:
-            os.killpg(child.pid, signal.SIGTERM)
+            try:
+                os.killpg(child.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass  # The process may have exited at the same instant as interruption.
             try:
                 child.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                os.killpg(child.pid, signal.SIGKILL)
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
                 child.wait()
             raise
         if child.returncode:
