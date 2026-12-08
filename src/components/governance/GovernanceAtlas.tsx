@@ -125,7 +125,7 @@ export default function GovernanceAtlas() {
     clone.setAttribute('width',String(size.width));clone.setAttribute('height',String(size.height));
     clone.querySelectorAll('.node').forEach(el=>el.removeAttribute('tabindex'));
     const exportedStyle=document.createElementNS('http://www.w3.org/2000/svg','style');
-    exportedStyle.textContent='text{font-family:Arial,Helvetica,sans-serif;direction:ltr;unicode-bidi:plaintext}.edgeLabel text{fill:#46513e!important}.edgeLabel rect{fill:#f5f3ed!important;opacity:1}';clone.append(exportedStyle);
+    exportedStyle.textContent='text{font-family:Arial,Helvetica,sans-serif;direction:ltr;unicode-bidi:plaintext}.edgeLabel text{fill:#46513e!important}.edgeLabel rect{fill:#f5f3ed!important;opacity:1}.edgeLabel span,.edgeLabel p{color:#46513e!important}.edgeLabel,.edgeLabel p,.edgeLabel .labelBkg{background-color:#f5f3ed!important}.cluster-label text{fill:#46513e!important}.cluster-label span,.cluster-label p{color:#46513e!important}';clone.append(exportedStyle);
     saveFile(new XMLSerializer().serializeToString(clone),'image/svg+xml;charset=utf-8','iran-governance.svg');
     setNotice('SVG downloaded.');
   }
