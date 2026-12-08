@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 const source=readFileSync('src/lib/content-model.ts','utf8');
-const {alignedData,validatePage,safeUrl,ingestBatch}=await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(source)).toString('base64')}`);
+const {alignedData,validatePage,safeUrl,ingestBatch,disambiguateTitles}=await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(source)).toString('base64')}`);
 const taxonomy=JSON.parse(readFileSync('src/data/taxonomy.json'));const identities=new Map();
 function walk(nodes,prefix=[]){for(const n of nodes){const path=[...prefix,n.slug];identities.set(n.id,`/explore/${path.join('/')}/`);walk(n.children,path);}}walk(taxonomy);
 const pages=[];function scan(dir){for(const e of readdirSync(dir,{withFileTypes:true})){const file=`${dir}/${e.name}`;if(e.isDirectory())scan(file);else if(e.name==='pages.json')pages.push(...JSON.parse(readFileSync(file)));}}scan('content');
@@ -18,4 +18,18 @@ test('batch ingestion handles corruption, missing pages, conflicts and latest va
  ingestBatch(JSON.stringify([first]),identities,selected,report,'a');const newer={...first,updated_at:'2026-01-01T00:00:00Z'};
  ingestBatch(JSON.stringify([newer]),identities,selected,report,'b');assert.equal(selected.get(first.page_id).updated_at,newer.updated_at);
  ingestBatch(JSON.stringify([{...first,updated_at:'2027-01-01T00:00:00Z',page_path:'/wrong/'}]),identities,selected,report,'bad');assert.equal(selected.get(first.page_id).updated_at,newer.updated_at);assert.equal(selected.get('missing'),undefined);assert.ok(report.some(r=>r.includes('Duplicate')));
+});
+
+test('repeated article titles gain branch context while unique editorial titles remain intact',()=>{
+ const first={...structuredClone(pages[0]),page_id:'tea-industry',page_path:'/explore/industry/tea/',seo:{title:'Tea in Iran | Iran, Unfolded',description:'Industrial tea production'}};
+ const second={...structuredClone(first),page_id:'tea-agriculture',page_path:'/explore/agriculture/tea/'};
+ const unique={...structuredClone(first),page_id:'unique',page_path:'/explore/unique/',seo:{title:'A distinctive editorial title',description:'Unique'}};
+ const selected=new Map([first,second,unique].map(p=>[p.page_id,p]));
+ disambiguateTitles(selected,new Map([[first.page_path,'Industry'],[second.page_path,'Agriculture']]));
+ assert.equal(new Set([...selected.values()].map(p=>p.seo.title)).size,3);
+ assert.match(selected.get(first.page_id).seo.title,/Tea in Iran · Industry/);
+ assert.match(selected.get(second.page_id).seo.title,/Tea in Iran · Agriculture/);
+ assert.equal(selected.get(unique.page_id).seo.title,unique.seo.title);
+ assert.equal(first.seo.title,'Tea in Iran | Iran, Unfolded');
+ assert.equal(selected.get(first.page_id).seo.description,first.seo.description);
 });

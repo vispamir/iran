@@ -49,6 +49,19 @@ export function validatePage(raw:unknown, identities:Map<string,string>):string[
  return errors;
 }
 
+/** Distinguish articles with the same supplied title using their taxonomy context. */
+export function disambiguateTitles(pages:Map<string,ContentPage>, contexts:Map<string,string>) {
+ const counts=new Map<string,number>();
+ for(const p of pages.values())counts.set(p.seo.title,(counts.get(p.seo.title)??0)+1);
+ for(const [id,p] of pages){
+  const context=contexts.get(p.page_path);
+  if((counts.get(p.seo.title)??0)>1&&context){
+   const title=p.seo.title.replace(/\s*(?:\||—)\s*Iran, Unfolded\s*$/,'');
+   pages.set(id,{...p,seo:{...p.seo,title:`${title} · ${context} — Iran, Unfolded`}});
+  }
+ }
+}
+
 /** Parse one saved batch, retaining the newest structurally valid candidate. */
 export function ingestBatch(json:string, identities:Map<string,string>, pages:Map<string,ContentPage>, report:string[], file:string) {
  try {

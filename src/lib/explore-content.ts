@@ -2,11 +2,11 @@ import 'server-only';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { taxonomy, topicHref, type TopicNode } from './taxonomy';
-import { ingestBatch, type ContentPage } from './content-model';
+import { ingestBatch, disambiguateTitles, type ContentPage } from './content-model';
 
 async function buildIndex() {
- const identities=new Map<string,string>();
- function visit(nodes:TopicNode[],prefix:string[]=[]){for(const n of nodes){const parts=[...prefix,n.slug];identities.set(n.id,topicHref(parts));visit(n.children,parts);}}visit(taxonomy);
+ const identities=new Map<string,string>();const contexts=new Map<string,string>();
+ function visit(nodes:TopicNode[],prefix:string[]=[],ancestors:string[]=[]){for(const n of nodes){const parts=[...prefix,n.slug];const href=topicHref(parts);identities.set(n.id,href);contexts.set(href,ancestors.length?ancestors.join(' · '):n.title);visit(n.children,parts,[...ancestors,n.title]);}}visit(taxonomy);
  const pages=new Map<string,ContentPage>();const report:string[]=[];
  async function scan(dir:string):Promise<void>{
   let entries;try{entries=await readdir(dir,{withFileTypes:true});}catch(e){report.push(`${dir}: ${String(e)}`);return;}
@@ -18,6 +18,7 @@ async function buildIndex() {
   }
  }
  await scan(path.join(process.cwd(),'content'));
+ disambiguateTitles(pages,contexts);
  if(report.length)console.warn('[explore content validation]',JSON.stringify(report));
  return {pages,report};
 }
