@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +59,8 @@ assert 'batch_page_ids' in prompt
 assert '--sandbox' in sys.argv and 'read-only' in sys.argv
 payload = Path(os.environ['FIXTURE_PAYLOAD'])
 count_file = payload.with_suffix('.count')
+if os.environ.get('FIXTURE_COUNT_PER_OUTPUT'):
+    count_file = Path(sys.argv[sys.argv.index('-o')+1]).with_suffix('.count')
 count = int(count_file.read_text()) + 1 if count_file.exists() else 1
 count_file.write_text(str(count))
 value = payload.read_text()
@@ -239,6 +242,65 @@ sys.exit(int(os.environ.get('FIXTURE_EXIT', '0')))
         self.assertEqual(report['missing_count'], 3)
         self.assertEqual(len(report['invalid_files']), 1)
         self.assertFalse(report['coverage_complete'])
+
+    def worker_fixture(self, workers='3', delay='2', error=None):
+        state = self.state()
+        template = state['batches'][0]
+        state['batches'] = []
+        for i, term in enumerate(state['terms']):
+            batch = copy.deepcopy(template)
+            batch.update(batch_id=f'batch-{i+1:04d}', order=i+1, page_ids=[term['page_id']])
+            state['batches'].append(batch)
+        self.schedule.write_text(json.dumps(state))
+        command = [sys.executable, str(ROOT / 'scripts/run-content-workers.py'),
+                   '--schedule', str(self.schedule), '--output-dir', str(self.root / 'output'),
+                   '--codex', str(self.fake), '--workers', workers, '--max-retries', '0']
+        environment = {**os.environ, 'FIXTURE_PAYLOAD': str(self.payload),
+                       'FIXTURE_DELAY': delay, 'FIXTURE_COUNT_PER_OUTPUT': '1'}
+        if error:
+            environment['FIXTURE_BACKEND_ERROR'] = error
+        return command, environment
+
+    def test_three_workers_merge_disjoint_batches_without_losing_states(self):
+        command, environment = self.worker_fixture()
+        process = subprocess.Popen(command, env=environment,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        saw_parallel = False
+        deadline = time.monotonic() + 15
+        while process.poll() is None and time.monotonic() < deadline:
+            snapshot = self.state()
+            saw_parallel |= sum(t['state'] == 'researching' for t in snapshot['terms']) == 3
+            time.sleep(.05)
+        if process.poll() is None:
+            process.terminate()
+        stdout, stderr = process.communicate(timeout=15)
+        self.assertEqual(process.returncode, 0, stdout + stderr)
+        self.assertTrue(saw_parallel, stdout)
+        final = self.state()
+        self.assertEqual(final['summary']['ready_for_review'], 3)
+        self.assertTrue(all(b['state'] == 'ready_for_review' for b in final['batches']))
+        self.assertEqual(len({t['output_file'] for t in final['terms']}), 3)
+        self.assertTrue(all(Path(t['output_file']).exists() for t in final['terms']))
+
+    def test_coordinator_backend_error_does_not_start_later_batches(self):
+        command, environment = self.worker_fixture(workers='1', delay='0', error='You’ve hit your usage limit.')
+        result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual([b['state'] for b in self.state()['batches']], ['blocked', 'pending', 'pending'])
+
+    def test_coordinator_interrupt_collects_and_saves_active_workers(self):
+        command, environment = self.worker_fixture(delay='10')
+        process = subprocess.Popen(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        deadline = time.monotonic() + 10
+        while process.poll() is None and time.monotonic() < deadline:
+            if sum(t['state'] == 'researching' for t in self.state()['terms']) == 3:
+                break
+            time.sleep(.05)
+        process.terminate()
+        stdout, stderr = process.communicate(timeout=20)
+        self.assertEqual(process.returncode, 130, stdout + stderr)
+        self.assertEqual([b['state'] for b in self.state()['batches']], ['blocked'] * 3)
+        self.assertEqual(self.state()['summary']['blocked'], 3)
 
 
 if __name__ == '__main__':

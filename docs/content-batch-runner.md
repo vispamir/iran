@@ -70,3 +70,20 @@ A detected usage limit or authentication failure stops the entire queue with
 exit code 2 after recording the failed attempt. The runner does not consume the
 retry budget or mark later batches blocked for the same backend failure. Resolve
 the backend issue before resuming with `--all`.
+
+## Three concurrent batches
+
+`python3 scripts/run-content-workers.py --workers 3` processes the same pending,
+blocked, and interrupted queue with three isolated runner processes. The
+coordinator alone holds and writes the main schedule; each worker receives a
+private full-manifest schedule and merges back only its assigned batch and terms.
+Generation logs and validated pages remain in the normal `content/batches` tree.
+No worker can overwrite another worker's state. The coordinator mirrors changes
+while jobs run and retains the existing per-batch timeout and retry controls.
+
+Use `--limit 3` for a bounded run. The default skips ready/complete batches and
+existing `needs_research` batches. `--include-needs-research` explicitly includes
+research gaps. A backend failure stops new work; already active batches are
+collected before exit. Ctrl-C or SIGTERM terminates active runners and saves their
+states before releasing the main schedule lock. This is a foreground command,
+not an unattended deployment job; audit and verify content before publishing.
