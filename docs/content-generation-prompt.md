@@ -29,6 +29,7 @@ Write for curious non-Iranian readers. Explain unfamiliar names, institutions, p
 - Level 2 pages explain a coherent subfield and its internal distinctions.
 - Level 3 pages give a focused account of the specific person, place, institution, practice, technology, event, or indicator.
 - Every page must add information beyond its parent. Avoid interchangeable introductions, generic filler, repeated paragraphs, promotional exaggeration, and artificial word-count padding.
+- Choose a clearly stated, substantive scope that the inspected evidence can support. A complete explanation need not be an exhaustive contemporary market survey. Omit unsupported optional claims and identify the scope limits; missing contact details, annual statistics, or live operational measurements do not alone make an otherwise well-supported article incomplete. Use `needs_research` when the core topic cannot be explained adequately or important retained claims remain unresolved, rather than expanding the scope to require facts unavailable from the sources.
 - Where evidence supports the scope, aim for 800–1,400 words at level 1, 600–1,100 at level 2, and 400–900 at level 3. Prefer a shorter accurate page to invented material.
 - Include context, important developments, contemporary relevance, regional variation, limitations, and a useful conclusion where relevant. Do not force irrelevant sections onto every topic.
 - Distinguish historical fact, interpretation, disputed claims, announced plans, and completed developments.
