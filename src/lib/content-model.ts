@@ -55,7 +55,15 @@ export function ingestBatch(json:string, identities:Map<string,string>, pages:Ma
   const raw:unknown=JSON.parse(json);if(!Array.isArray(raw))throw Error('Expected page array');
   for(const value of raw){let errors:string[];try{errors=validatePage(value,identities);}catch{errors=['Malformed page structure'];}
    if(errors.length){report.push(`${file}: ${errors.join('; ')}`);continue;}
-   const p=value as ContentPage;const previous=pages.get(p.page_id);
+   const raw=value as ContentPage;
+   const related_pages:ContentPage['related_pages']=[];
+   for(const related of raw.related_pages as unknown[]){
+    const entry=typeof related==='string'?{page_path:related}:related as Record<string,unknown>|null;
+    const path=entry?.page_path??entry?.path;const label=entry?.relationship??entry?.label??path;
+    if(typeof path==='string'&&path.startsWith('/explore/')&&safeUrl(path)&&typeof label==='string'&&label.trim())
+     related_pages.push({page_path:path,relationship:label});
+   }
+   const p={...raw,related_pages};const previous=pages.get(p.page_id);
    if(previous)report.push(`${file}: Duplicate ${p.page_id}; selecting newest updated_at (stable file order for ties)`);
    if(!previous||Date.parse(p.updated_at)>Date.parse(previous.updated_at))pages.set(p.page_id,p);
   }
