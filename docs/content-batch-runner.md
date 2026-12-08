@@ -52,3 +52,21 @@ Run the offline tests without consuming model usage:
 ```sh
 python3 -m unittest discover -s tests -p 'test_content_runner.py' -v
 ```
+
+## Coverage and execution control
+
+Run `python3 scripts/audit-content-batches.py` for validated page coverage, missing
+pages, batch states, duplicate outputs, and stale paths. Add `--json` for the full
+page list or `--require-complete` to fail a release gate when content is missing,
+invalid, or inconsistent with the schedule. Coverage means that a valid page
+exists; `needs_research` remains an editorial gap, not approved content.
+
+After moving the checkout, use `--repair-paths` to reconnect recorded outputs to
+validated files in this checkout. Repair acquires the same schedule lock as the
+runner and refuses to run while generation is active. It does not change any
+editorial state or mark pages complete.
+
+A detected usage limit or authentication failure stops the entire queue with
+exit code 2 after recording the failed attempt. The runner does not consume the
+retry budget or mark later batches blocked for the same backend failure. Resolve
+the backend issue before resuming with `--all`.

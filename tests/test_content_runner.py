@@ -1,6 +1,7 @@
 """Exercise the real runner with a fake CLI, without paid/live model calls."""
 import copy
 import fcntl
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -67,6 +68,9 @@ else:
     ids = json.loads(re.search(r'"batch_page_ids": (\[.*?\])', prompt).group(1))
     value = json.dumps([p for p in parsed if p['page_id'] in ids])
 Path(sys.argv[sys.argv.index('-o')+1]).write_text(value)
+if os.environ.get('FIXTURE_BACKEND_ERROR'):
+    print('ERROR: ' + os.environ['FIXTURE_BACKEND_ERROR'], file=sys.stderr)
+    sys.exit(1)
 sys.exit(int(os.environ.get('FIXTURE_EXIT', '0')))
 ''')
         self.fake.chmod(0o755)
@@ -191,6 +195,50 @@ sys.exit(int(os.environ.get('FIXTURE_EXIT', '0')))
         self.payload.write_text(json.dumps(pages))
         self.assertEqual(self.run_cli().returncode,1)
         self.assertIn('unresolved source',self.state()['batches'][0]['last_error'])
+
+    def test_usage_limit_stops_queue_without_retries(self):
+        state = self.state()
+        second = copy.deepcopy(state['batches'][0])
+        second.update(batch_id='batch-0002', order=2, page_ids=second['page_ids'][1:])
+        state['batches'][0]['page_ids'] = state['batches'][0]['page_ids'][:1]
+        state['batches'].append(second)
+        self.schedule.write_text(json.dumps(state))
+        from unittest.mock import patch
+        with patch.dict(os.environ, {'FIXTURE_BACKEND_ERROR': 'You’ve hit your usage limit.'}):
+            result = self.run_cli('--all', '--max-retries', '3')
+        self.assertEqual(result.returncode, 2, result.stderr)
+        batches = self.state()['batches']
+        self.assertEqual(batches[0]['state'], 'blocked')
+        self.assertEqual(len(batches[0]['attempt_history']), 1)
+        self.assertEqual(batches[1]['state'], 'pending')
+        self.assertIn('Backend unavailable', result.stderr)
+
+    def test_audit_distinguishes_coverage_from_editorial_readiness(self):
+        spec = importlib.util.spec_from_file_location('audit', ROOT / 'scripts/audit-content-batches.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        state = self.state()
+        for term in state['terms']:
+            term.update(state='needs_research', output_file='/old/checkout/pages.json')
+        (self.root / 'schedule-terms.json').write_text(json.dumps(state))
+        output = self.root / 'content/batches/test/pages.json'
+        output.parent.mkdir(parents=True)
+        self.pages[0]['editorial_status'] = 'needs_research'
+        for page in self.pages[1:]:
+            page['editorial_status'] = 'needs_research'
+        output.write_text(json.dumps(self.pages))
+        report = module.audit(self.root)
+        self.assertTrue(report['coverage_complete'])
+        self.assertEqual(report['content_states'], {'needs_research': 3})
+        self.assertEqual(len(report['stale_output_paths']), 3)
+        output.write_text(json.dumps(self.pages[:1]))
+        self.assertEqual(module.audit(self.root)['missing_count'], 2)
+        self.pages[0]['content'][0]['source_ids'] = ['unknown']
+        output.write_text(json.dumps(self.pages[:1]))
+        report = module.audit(self.root)
+        self.assertEqual(report['missing_count'], 3)
+        self.assertEqual(len(report['invalid_files']), 1)
+        self.assertFalse(report['coverage_complete'])
 
 
 if __name__ == '__main__':

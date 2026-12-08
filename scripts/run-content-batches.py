@@ -22,6 +22,10 @@ RETRYABLE = {'blocked', 'needs_research'} | ACTIVE
 FIELDS = set('schema_version page_id page_path name level parent_path entity_type address phone email website logo contact_source_ids description tags status editorial_status as_of_date created_at updated_at seo content datasets sources related_pages research_notes'.split())
 
 
+class BackendUnavailable(RuntimeError):
+    """Stop the queue when retrying other batches cannot fix the backend."""
+
+
 def now():
     return datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
 
@@ -206,6 +210,14 @@ def execute(command, prompt, stdout, stderr, timeout):
                 child.wait()
             raise
         if child.returncode:
+            diagnostics = stderr.read_text(errors='replace')[-12000:]
+            fatal = next((line for line in diagnostics.splitlines() if line.startswith('ERROR:') and
+                          any(marker in line.lower() for marker in (
+                              'usage limit', 'insufficient_quota', 'quota exceeded',
+                              'not authenticated', 'authentication required', 'please log in',
+                              'invalid api key', 'refresh token'))), None)
+            if fatal:
+                raise BackendUnavailable(f'{fatal}; see {stderr}')
             raise RuntimeError(f'codex exited with status {child.returncode}; see {stderr}')
 
 
@@ -257,7 +269,7 @@ def run_attempt(args, schedule_path, schedule, batches, rows, feedback=None):
                 t.update(state='blocked', updated_at=now(), blockers=[message])
             persist(schedule_path, schedule)
             print(message, file=sys.stderr)
-            return 130 if isinstance(exc, KeyboardInterrupt) else 1
+            return 130 if isinstance(exc, KeyboardInterrupt) else 2 if isinstance(exc, BackendUnavailable) else 1
     return 0
 
 
@@ -283,6 +295,9 @@ def run(args, schedule_path, schedule, batches, rows):
                 break
             if result == 130:
                 return 130
+            if result == 2:
+                print('Backend unavailable; stopping without retrying or starting further batches.', file=sys.stderr)
+                return 2
             feedback = batch.get('last_error', 'Unknown failure')
             if attempt_index == args.max_retries:
                 any_failure = True
