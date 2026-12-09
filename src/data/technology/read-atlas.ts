@@ -22,6 +22,7 @@ export type CorporateMember = {
   website?: string;
   relationship: string;
   logo?: string;
+  logoBackground?: 'light' | 'dark';
   useWebsiteIcon: boolean;
 };
 

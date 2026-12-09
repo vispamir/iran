@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import type { CorporateMember } from '@/data/technology/read-atlas';
+import type { CorporateFamily } from '@/data/technology/corporate-families';
 import { BusinessLogo } from './BusinessLogo';
 import styles from './atlas.module.css';
 
-export function CorporateFamilyChart({ families }: { families: { name: string; website?: string; logo?: string; members: CorporateMember[] }[] }) {
+export function CorporateFamilyChart({ families }: { families: CorporateFamily[] }) {
   const [selected, setSelected] = useState(0);
   const family = families[selected];
   if (!family) return null;
@@ -27,7 +27,7 @@ export function CorporateFamilyChart({ families }: { families: { name: string; w
           </label>
         </div>
         <div className={`${styles.chartRoot} ${styles.familyRoot}`}>
-          {(family.logo || family.website) && <BusinessLogo key={family.name} entry={family} />}
+          <BusinessLogo key={family.name} entry={{ ...family, website: undefined }} />
           <span>{family.name}</span>
         </div>
         <div className={styles.familyBranches}>
@@ -36,7 +36,7 @@ export function CorporateFamilyChart({ families }: { families: { name: string; w
           <ul className={styles.chartBusinesses} aria-label={`Businesses linked to ${family.name}`}>
             {family.members.map((member, index) => {
               const body = <>
-                <BusinessLogo entry={{ ...member, website: member.useWebsiteIcon ? member.website : undefined }} />
+                <BusinessLogo entry={{ ...member, website: undefined }} />
                 <span><strong dir="auto">{member.name}</strong>{member.sector && <small>{member.sector}</small>}</span>
               </>;
               return (

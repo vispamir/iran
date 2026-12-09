@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { TechnologyEntry } from '@/data/technology/sectors';
 import styles from './atlas.module.css';
 
-export function BusinessLogo({ entry }: { entry: Pick<TechnologyEntry, 'name' | 'website' | 'logo'> }) {
+export function BusinessLogo({ entry }: { entry: Pick<TechnologyEntry, 'name' | 'website' | 'logo'> & { logoBackground?: 'light' | 'dark' } }) {
   const [unavailable, setUnavailable] = useState(false);
   let source = entry.logo;
   if (!source && entry.website) {
@@ -13,8 +13,9 @@ export function BusinessLogo({ entry }: { entry: Pick<TechnologyEntry, 'name' | 
   }
 
   return (
-    <span className={source?.endsWith('-official.webp') && !unavailable
-      ? `${styles.businessLogo} ${styles.brandWordmark}` : styles.businessLogo} aria-hidden="true">
+    <span className={source && /-(?:official|corporate)\.webp$/.test(source) && !unavailable
+      ? `${styles.businessLogo} ${styles.brandWordmark}` : styles.businessLogo}
+      style={{ backgroundColor: entry.logoBackground === 'dark' ? '#173126' : entry.logoBackground === 'light' ? '#fff' : undefined }} aria-hidden="true">
       {source && !unavailable ? (
         <img src={source} alt="" width={32} height={32} loading="lazy" referrerPolicy="no-referrer"
           onLoad={event => {
