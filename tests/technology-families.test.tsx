@@ -21,7 +21,7 @@ test('corporate directory follows the requested group order without split bank e
     'Golrang Industrial Group — Technology & Digital Businesses', 'SHASTA — Social Security Investment Company',
     'Mammut Group', 'DotOne / Avan Group', 'Shenasa / Pasargad Innovation Investment',
     'FANAP / Pasargad Technology Ecosystem', 'Saba Idea / Saba Media Ecosystem', 'Digikala Group',
-    'Alibaba Travels Group', 'Yektanet Group', 'Hasin Group', 'Saman ecosystem', 'Pasargad ecosystem', 'Bank Mellat',
+    'Alibaba Travels Group', 'Yektanet Group', 'Firouzeh Financial Group', 'Hasin Group', 'Saman ecosystem', 'Pasargad ecosystem', 'Bank Mellat',
     'Bank Melli', 'Ertebat Farda', 'Bank Tejarat', 'Bank Sepah', 'Shahr Bank', 'Middle East Bank',
     'Asan ecosystem', 'Karizma Financial Group', 'Mofid Financial Group', 'Agah Financial Group', 'Farabi Financial Group',
   ]);
@@ -38,7 +38,7 @@ test('requested child lists replace outdated relationships and retain the reques
     'Bank Melli': ['Dadevarzi Sadad', 'ePayment Sadad', 'Bale'],
     'Ertebat Farda': ['Otaghak', 'Vandar', 'Hamrah Card', 'Teamche', 'Payping', 'Lendo', 'Ghesta', 'Finnova', 'UID'],
     'Bank Tejarat': ['Tafta', 'Iran Kish PSP', 'Simorgh', 'DATA', 'PayBar'],
-    'Bank Sepah': ['Omid Boom', 'Omid Tech', 'Darik'],
+    'Bank Sepah': ['Omid Boom', 'Omid Tech', 'Darik', 'OmidPay'],
     'Shahr Bank': ['DigiShahr', 'Red Bank', 'Noavari Shahr'],
     'Asan ecosystem': ['Asan Pardakht PSP', 'AP (Super app)', 'Asan Bime', 'Hall', 'Aptel', 'Tally'],
   };
@@ -94,5 +94,37 @@ test('corporate logos resolve to real local images with recorded sources and val
     assert.ok('logoSource' in record && /^https?:\/\//.test(record.logoSource), record.name);
     assert.ok('logoBackground' in record && ['light', 'dark'].includes(record.logoBackground), record.name);
     assert.doesNotMatch(record.logoSource, /samandehi|enamad|trustseal|plesk/i, record.name);
+  }
+});
+
+
+test('corrected identities, new family members and messaging placement are retained', async () => {
+  const entries = await readTechnologyEntries();
+  assert.equal(entries.find(e => e.name.startsWith('BitBank'))?.website, 'https://bit3.ir/');
+  assert.ok(entries.some(e => e.name.startsWith('Mediana') && e.category === 'SMS & push notifications' && e.sector === 'infrastructure'));
+  assert.ok(family('Hezardastan Technology Group').members.some(e => e.name === 'Karnameh'));
+  assert.deepEqual(family('Firouzeh Financial Group').members.map(e => e.name), ['Sheypoor', 'Ponisha', 'Tazeh Bar']);
+  for (const [group, name] of [['Bank Melli', 'Dadevarzi Sadad'], ['Bank Mellat', 'Behsazan'], ['Bank Mellat', 'BehPardakht'], ['Bank Sepah', 'OmidPay'], ['Pasargad ecosystem', 'PEC PSP']]) {
+    assert.match(family(group).members.find(e => e.name === name)?.logo ?? '', /-verified\.webp$/);
+  }
+  const asan = family('Asan ecosystem').members;
+  assert.equal(asan.find(e => e.name === 'AP (Super app)')?.logo, asan.find(e => e.name === 'Asan Pardakht PSP')?.logo);
+  for (const key of ['kavenegar', 'smsir', 'karnameh']) {
+    const record = corporateBrands[key as keyof typeof corporateBrands];
+    assert.ok('logoSource' in record);
+    assert.doesNotMatch(record.logoSource, /ecunion|bazaar-logo|1627477565/);
+  }
+});
+
+test('every published corporate mark has a usable transparent monochrome variant', async () => {
+  const { default: masks } = await import('../src/data/technology/corporate-logo-masks.json');
+  for (const item of families.flatMap(group => [group, ...group.members])) {
+    if (!item.logo) continue;
+    const path = (masks as Record<string, string>)[item.logo];
+    assert.ok(path, item.name);
+    const { data, info } = await sharp(readFileSync(new URL(`../public${path}`, import.meta.url))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    let coverage = 0;
+    for (let i = 3; i < data.length; i += 4) coverage += data[i] / 255;
+    assert.ok(coverage > 5 && coverage < info.width * info.height * 0.98, item.name);
   }
 });

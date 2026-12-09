@@ -4,13 +4,23 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type { CorporateFamily } from '@/data/technology/corporate-families';
-import { BusinessLogo } from './BusinessLogo';
+import { BusinessLogo, type LogoPalette } from './BusinessLogo';
 import styles from './atlas.module.css';
+
+const palettes: LogoPalette[] = [
+  { foreground: '#185b40', background: '#e8f3e9' },
+  { foreground: '#245680', background: '#e8eff8' },
+  { foreground: '#654087', background: '#f0eaf6' },
+  { foreground: '#8a392d', background: '#faece5' },
+  { foreground: '#785619', background: '#f8f1da' },
+  { foreground: '#20646a', background: '#e2f2f0' },
+];
 
 export function CorporateFamilyChart({ families }: { families: CorporateFamily[] }) {
   const [selected, setSelected] = useState(0);
   const family = families[selected];
   if (!family) return null;
+  const palette = palettes[Array.from(family.name).reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % palettes.length];
 
   return (
     <section id="corporate-family-chart" className={styles.chart} aria-labelledby="corporate-family-title">
@@ -27,7 +37,7 @@ export function CorporateFamilyChart({ families }: { families: CorporateFamily[]
           </label>
         </div>
         <div className={`${styles.chartRoot} ${styles.familyRoot}`}>
-          <BusinessLogo key={family.name} entry={{ ...family, website: undefined }} />
+          <BusinessLogo key={family.name} palette={palette} entry={{ ...family, website: undefined }} />
           <span>{family.name}</span>
         </div>
         <div className={styles.familyBranches}>
@@ -36,7 +46,7 @@ export function CorporateFamilyChart({ families }: { families: CorporateFamily[]
           <ul className={styles.chartBusinesses} aria-label={`Businesses linked to ${family.name}`}>
             {family.members.map((member, index) => {
               const body = <>
-                <BusinessLogo entry={{ ...member, website: undefined }} />
+                <BusinessLogo palette={palette} entry={{ ...member, website: undefined }} />
                 <span><strong dir="auto">{member.name}</strong>{member.sector && <small>{member.sector}</small>}</span>
               </>;
               return (

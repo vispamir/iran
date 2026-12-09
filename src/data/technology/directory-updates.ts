@@ -4,6 +4,7 @@ type Brand = [name: string, website?: string, notes?: string, ...aliases: string
 type Category = [sector: TechnologySector, name: string, brands: Brand[], additional?: boolean];
 
 const categories: Category[] = [
+  ['infrastructure', 'SMS & push notifications', [['Mediana (مدیانا)', 'https://mediana.ir/', 'Business SMS and messaging platform.']]],
   ['capital', 'Accelerators & venture builders', [
     ['Avatech', 'https://ir.linkedin.com/company/avatech-accelerator', 'Tehran-based startup accelerator.'],
   ]],
@@ -34,7 +35,7 @@ const categories: Category[] = [
     ['Arzinja (ارزینجا)', 'https://arzinja.info/'],
     ['Exonyx (اکسونیکس)', 'https://exonyx.org/'],
     ['Tabdeal (تبدیل)', 'https://tabdeal.org/'],
-    ['BitBank (بیت بانک)', 'https://bitbank3.com/'],
+    ['BitBank (بیت بانک)', 'https://bit3.ir/'],
   ]],
   ['consumer', 'Super apps', [
     ['780 (هفهشتاد)', 'https://780.ir/', undefined, '780 / Haft-o-Hashtad'],
