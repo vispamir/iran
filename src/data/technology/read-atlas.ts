@@ -4,6 +4,7 @@ import type { TechnologyEntry, TechnologySector } from './sectors';
 import { applyDirectoryUpdates, brandKey, isSupersededBrand } from './directory-updates';
 import { reviseTechnologyTaxonomy } from './revise-taxonomy';
 import logoManifest from './business-logos.json';
+import { reviseCorporateFamilies } from './corporate-families';
 
 type Table = { headers: string[]; rows: string[][] };
 const businessLogos: Record<string, { path: string }> = logoManifest;
@@ -29,7 +30,7 @@ export async function readCorporateFamilies(entries: TechnologyEntry[]) {
   const directory = corporate.split(/^## Corporate-family directory\s*$/m)[1].split(/^## /m)[0];
   const brands = new Map(entries.filter(entry => entry.website).map(entry => [brandKey(entry.name), entry]));
 
-  return directory.split(/^### /m).slice(1).flatMap(section => {
+  const families = directory.split(/^### /m).slice(1).flatMap(section => {
     const [heading, ...lines] = section.split(/\r?\n/);
     const family = heading.replace(/^\d+\. /, '').replaceAll('---', '—');
     const groups = new Map<string, CorporateMember[]>();
@@ -68,6 +69,7 @@ export async function readCorporateFamilies(entries: TechnologyEntry[]) {
       };
     });
   });
+  return reviseCorporateFamilies(families, entries, businessLogos);
 }
 
 // The source uses Pandoc multiline tables alongside GitHub-flavored tables.

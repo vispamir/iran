@@ -31,7 +31,8 @@ export function CorporateFamilyChart({ families }: { families: { name: string; w
           <span>{family.name}</span>
         </div>
         <div className={styles.familyBranches}>
-          <p className={styles.chartCount} role="status">{family.members.length} documented connections</p>
+          <p className={styles.chartCount} role="status">{family.members.length} connections</p>
+          {!family.members.length && <p className={styles.chartNote}>No businesses listed yet.</p>}
           <ul className={styles.chartBusinesses} aria-label={`Businesses linked to ${family.name}`}>
             {family.members.map((member, index) => {
               const body = <>
