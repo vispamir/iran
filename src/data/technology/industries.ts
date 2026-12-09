@@ -1,0 +1,91 @@
+import {
+  Anchor, Banknote, Building, Building2, Cable, Car, CircuitBoard, Coins, Cpu,
+  Factory, Fish, FlaskConical, Fuel, Gem, GraduationCap, Guitar, Hammer, HeartPulse,
+  Landmark, Layers, MapPin, PackageCheck, Paintbrush, PanelsTopLeft, PawPrint,
+  Pickaxe, Refrigerator, Ship, Shirt, ShoppingBag, Tractor, TreePine, Truck,
+  Utensils, Waves, Wrench, Zap,
+} from 'lucide-react';
+
+export const industries = {
+  finance: ['Finance', Banknote],
+  banking: ['Banking', Landmark],
+  technology: ['Technology', Cpu],
+  government: ['Government & public administration', Building2],
+  services: ['Services', Building],
+  commerce: ['Commerce', ShoppingBag],
+  healthcare: ['Medicine & healthcare', HeartPulse],
+  education: ['Education & research', GraduationCap],
+  apparel: ['Apparel', Shirt],
+  food: ['Food industries', Utensils],
+  heavyMachinery: ['Heavy machinery', Factory],
+  electronics: ['Electronics manufacturing', CircuitBoard],
+  petrochemicals: ['Petrochemicals', FlaskConical],
+  power: ['Power generation', Zap],
+  agriculture: ['Agriculture', Tractor],
+  wood: ['Wood industries', TreePine],
+  aluminum: ['Aluminum processing', Layers],
+  tourism: ['Tourism', MapPin],
+  livestock: ['Livestock farming', PawPrint],
+  mining: ['Mining', Pickaxe],
+  transport: ['Transportation', Truck],
+  carpets: ['Carpet weaving', PanelsTopLeft],
+  shipping: ['Shipping', Anchor],
+  fishing: ['Fishing', Fish],
+  customs: ['Import & export customs', PackageCheck],
+  machinery: ['Machinery', Wrench],
+  crafts: ['Handicrafts', Paintbrush],
+  instruments: ['Musical instruments', Guitar],
+  oilGas: ['Oil & gas', Fuel],
+  textiles: ['Textiles', Cable],
+  automobiles: ['Automotive manufacturing', Car],
+  engines: ['Engine manufacturing', Factory],
+  shipbuilding: ['Shipbuilding', Ship],
+  construction: ['Construction industries', Hammer],
+  fittings: ['Plumbing fixtures', Waves],
+  appliances: ['Home appliances', Refrigerator],
+  iron: ['Iron processing', Layers],
+  copper: ['Copper processing', Coins],
+  silica: ['Silica processing', Gem],
+} as const;
+
+type Industry = keyof typeof industries;
+type Region = {
+  id: string;
+  name: string;
+  color: string;
+  provinces: readonly string[];
+  industries: readonly Industry[];
+};
+
+export const industrialRegions: readonly Region[] = [
+  { id: 'capital', name: 'Capital & Semnan', color: '#cc8a71',
+    provinces: ['Tehran', 'Alborz', 'Semnan'],
+    industries: ['finance', 'banking', 'technology', 'government', 'services', 'commerce', 'healthcare', 'education', 'apparel', 'food'] },
+  { id: 'central-west', name: 'Central West', color: '#b7aa79',
+    provinces: ['Markazi', 'Qazvin', 'Zanjan', 'Hamadan'],
+    industries: ['food', 'heavyMachinery', 'electronics', 'petrochemicals', 'power', 'agriculture', 'wood', 'aluminum', 'silica'] },
+  { id: 'khorasan', name: 'Khorasan', color: '#bca080',
+    provinces: ['North Khorasan', 'South Khorasan', 'Razavi Khorasan'],
+    industries: ['agriculture', 'food', 'tourism', 'livestock', 'mining', 'apparel', 'transport', 'carpets'] },
+  { id: 'caspian', name: 'Caspian Coast', color: '#86a89c',
+    provinces: ['Golestan', 'Mazandaran', 'Gilan'],
+    industries: ['agriculture', 'livestock', 'tourism', 'food', 'shipping', 'fishing', 'wood', 'customs'] },
+  { id: 'northwest', name: 'Northwest', color: '#9ba1bc',
+    provinces: ['Ardabil', 'East Azerbaijan', 'West Azerbaijan'],
+    industries: ['food', 'agriculture', 'livestock', 'mining', 'customs', 'machinery', 'electronics', 'crafts', 'carpets', 'silica'] },
+  { id: 'western-zagros', name: 'Western Zagros', color: '#b68fa7',
+    provinces: ['Kurdistan', 'Kermanshah', 'Ilam'],
+    industries: ['food', 'agriculture', 'livestock', 'mining', 'instruments'] },
+  { id: 'southwest', name: 'Southwest', color: '#cca481',
+    provinces: ['Khuzestan', 'Lorestan', 'Chaharmahal and Bakhtiari', 'Kohgiluyeh and Boyer-Ahmad'],
+    industries: ['food', 'agriculture', 'livestock', 'oilGas', 'shipping', 'textiles', 'fishing'] },
+  { id: 'fars-bushehr', name: 'Fars & Bushehr', color: '#caba96',
+    provinces: ['Fars', 'Bushehr'],
+    industries: ['food', 'agriculture', 'livestock', 'oilGas', 'shipping', 'customs', 'tourism', 'fishing', 'crafts'] },
+  { id: 'southeast', name: 'Southeast', color: '#8eafba',
+    provinces: ['Hormozgan', 'Kerman', 'Sistan and Baluchestan'],
+    industries: ['food', 'agriculture', 'livestock', 'mining', 'automobiles', 'engines', 'shipping', 'customs', 'tourism', 'fishing', 'shipbuilding', 'copper', 'silica'] },
+  { id: 'central-plateau', name: 'Central Plateau', color: '#a7b08d',
+    provinces: ['Yazd', 'Isfahan', 'Qom'],
+    industries: ['tourism', 'food', 'agriculture', 'livestock', 'mining', 'construction', 'fittings', 'appliances', 'iron', 'copper', 'crafts', 'carpets'] },
+];
