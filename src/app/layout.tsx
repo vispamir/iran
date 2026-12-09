@@ -3,6 +3,7 @@ import './globals.css';
 import './theme.css';
 import '@/components/iran.css';
 import { SiteHeader } from '@/components/SiteHeader';
+import { PageAnalytics } from '@/components/PageAnalytics';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001'),
   openGraph: { images: [{ url: '/images/brand/iran-unfolded-social.png', width: 1200, height: 630, alt: 'Iran Unfolded' }] },
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="site-skip-link" href="#main">Skip to content</a>
         <SiteHeader />
         <main id="main">{children}</main>
+        <PageAnalytics />
       </body>
     </html>
   );

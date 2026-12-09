@@ -19,6 +19,57 @@ npm start -- --port 3001
 
 Photography credits: `public/images/iran/credits.md`.
 
+## Firebase SSR and Google Analytics
+
+The Node.js server initializes Firebase Admin through `src/instrumentation.ts` when
+credentials are configured. Server Components, Route Handlers and Server Actions
+can import `getFirebaseAdmin`, `getServerAuth` or `getServerFirestore` from
+`src/lib/firebase/admin.ts`. The module is guarded by `server-only` and uses a
+separate app instance from the browser. Existing content remains statically generated.
+
+For local development, copy `.env.example` to `.env.local`, set
+`GOOGLE_APPLICATION_CREDENTIALS` to the absolute service-account file path and run
+`npm run firebase:check`. This verifies authentication and Firebase project access
+without writing any data. For production, mount the key outside the release and set
+the same variables in `/etc/iranunfolded/firebase.env`, readable by `iran-app`.
+Alternatively use `FIREBASE_SERVICE_ACCOUNT_JSON` from a secret manager, or
+`FIREBASE_ADMIN_ENABLED=true` with Application Default Credentials on Google Cloud.
+Never include the Admin key in `NEXT_PUBLIC_*`, public assets or build archives.
+
+The browser uses the supplied public Firebase web configuration in
+`src/lib/firebase/client.ts` and sends `page_view` to **G-KQ825MNM45** on initial
+load and Next.js pathname changes. Query/hash changes do not count as content views;
+query values are omitted from the explicit page location. Analytics is loaded only
+after hydration and unsupported browsers or blocked analytics do not break the site.
+No server-generated page views are sent, so prefetches and build-time rendering do
+not inflate views or attribute visitor geography to the application server.
+
+In GA4, open **Admin → Data streams → Web stream → Enhanced measurement** and
+disable **Page views** (including browser-history page changes). This app owns
+page-view events with `send_page_view: false`; automatic history measurement must
+also be disabled to prevent duplicate events. Other enhanced measurements may stay on.
+
+Each view includes `content_group` (top-level display title), `content_category`
+(category slug), `content_subcategory`, `content_topic`, `content_depth`,
+`content_type` and `content_id` (canonical pathname). The taxonomy tree supplies all
+three levels; standalone visual guides are classified separately. Register
+event-scoped custom dimensions for the custom parameters you want in reports:
+`content_category`, `content_subcategory`, `content_topic`, `content_type`,
+`content_id`; optionally register `content_depth` as a custom metric. `content_group`
+already has the built-in **Content group** dimension.
+
+GA4 derives country, region and city from the browser connection, subject to the
+property's location-collection settings. No GPS permission or external geolocation
+service is used. VPNs can affect the inferred location. Use **Reports → User
+attributes → Demographic details**, or Explore with Country/Region/City, Content
+group and Views. Verify production events in Realtime/DebugView; custom definitions
+can take 24–48 hours to appear in reports.
+
+References: [Firebase Admin setup](https://firebase.google.com/docs/admin/setup),
+[manual page views](https://developers.google.com/analytics/devguides/collection/ga4/views),
+[regional collection](https://support.google.com/analytics/answer/11598602),
+[custom dimensions](https://support.google.com/analytics/answer/14240153).
+
 ## Perspectives
 
 - `/nature/`: rivers, mountains, forests, deserts and seas; static landscape map.
