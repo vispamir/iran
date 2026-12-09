@@ -5,7 +5,7 @@ import { initializeAnalytics, isSupported, logEvent } from 'firebase/analytics';
 
 // Firebase web configuration identifies the public app; Admin credentials stay on the server.
 const firebaseConfig = {
-  apiKey: 'REMOVED_FIREBASE_WEB_API_KEY',
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: 'iran-unfolded.firebaseapp.com',
   projectId: 'iran-unfolded',
   storageBucket: 'iran-unfolded.firebasestorage.app',
