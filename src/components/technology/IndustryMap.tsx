@@ -135,7 +135,7 @@ export function IndustryMap() {
               <g key={region.id} transform={`translate(${x}, ${y})`}
                 className={styles.marker} data-muted={Boolean(selected && selected.id !== region.id)}>
                 <g key={cycle} className={playing ? styles.rotatingIcon : undefined}>
-                  <title>{region.name}: {label}</title>
+                  <title>{`${region.name}: ${label}`}</title>
                   <circle r={radius} />
                   <Icon x={-iconSize / 2} y={-iconSize / 2} size={iconSize} strokeWidth={1.8} />
                   <text className={styles.markerLabel} aria-hidden="true" textAnchor="middle" y={radius + 14}>
