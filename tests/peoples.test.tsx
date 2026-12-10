@@ -9,7 +9,7 @@ test('atlas preserves all thirteen requested identities and resolves every trans
  assert.equal(new Set(communities.map(c=>c.id)).size,13);
  for(const c of communities){
   assert.equal(new URL(c.source).protocol,'https:');
-  const version = ['lur', 'azeri', 'bakhtiari', 'lak', 'khorasani'].includes(c.id) ? 'v3' : 'v2';
+  const version = ['lur', 'azeri'].includes(c.id) ? 'v4' : ['mazani', 'bakhtiari', 'lak', 'khorasani'].includes(c.id) ? 'v3' : 'v2';
   assert.equal(c.portrait,`/images/peoples/${c.id}-couple-${version}.webp`);
   const image=readFileSync(new URL(`../public${c.portrait}`,import.meta.url));
   const metadata=await sharp(image).metadata();
