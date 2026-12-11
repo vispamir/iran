@@ -38,7 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
-      <body>
+      {/* Browser extensions can add body attributes before React hydrates (e.g. cz-shortcut-listen).
+          Suppress only this element's mismatch; descendant checks remain enabled. */}
+      <body suppressHydrationWarning>
         <a className="site-skip-link" href="#main">Skip to content</a>
         <SiteHeader />
         <main id="main">{children}</main>
