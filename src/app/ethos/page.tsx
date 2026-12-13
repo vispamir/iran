@@ -153,7 +153,7 @@ export default function EthosPage() {
         <section id="begin" className={styles.journey} aria-labelledby="ethos-journey">
           <h2 id="ethos-journey">{copy.journey}.</h2>
           <p>{copy.journeyIntro}</p>
-          <a className={styles.button} href="#values">{copy.start}<ArrowRight aria-hidden="true" /></a>
+          <a className={styles.button} href="/ethos/start/">{copy.start}<ArrowRight aria-hidden="true" /></a>
         </section>
       </div>
     </div>
