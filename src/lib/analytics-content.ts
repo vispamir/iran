@@ -7,6 +7,7 @@ const guides: Record<string, { category: string; title: string }> = {
   'urban-life': { category: 'culture', title: 'Urban Life' },
   'four-season': { category: 'travel', title: 'Four Seasons' },
   governance: { category: 'governance', title: 'Governance' },
+  ethos: { category: 'culture', title: 'Iranian Ethos' },
   fashion: { category: 'fashion', title: 'Fashion' },
   industries: { category: 'industry', title: 'Industries' },
   peoples: { category: 'people', title: 'Peoples' },
