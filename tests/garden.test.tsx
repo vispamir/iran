@@ -46,3 +46,21 @@ test('three undulating water strokes stay inside the pool even at peak displacem
     assert.ok(points.every(([x, y]) => Math.hypot(x, Math.abs(y) + 2) < 51));
   }
 });
+
+test('pen drift varies each edge but preserves the four boundary corners', () => {
+  for (const [layer, radius] of [
+    ['boundary', 248],
+    ['inner', 237],
+  ] as const) {
+    const points = garden.find((stroke) => stroke.layer === layer)!.points;
+    assert.deepEqual(points[0], points.at(-1));
+    for (const x of [-radius, radius]) {
+      for (const y of [-radius, radius]) {
+        assert.ok(points.some(([u, v]) => x === u && y === v));
+      }
+    }
+    const deviations = points.map(([x, y]) => Math.abs(Math.max(Math.abs(x), Math.abs(y)) - radius));
+    assert.ok(Math.max(...deviations) > 1);
+    assert.ok(Math.max(...deviations) < 2.5);
+  }
+});

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import localFont from 'next/font/local';
+import { QuarterNames } from './Lettering';
 import { ArrowDown, Check } from 'lucide-react';
 import ethos from '../ethos.module.css';
 import s from './garden.module.css';
@@ -8,25 +8,6 @@ import { garden } from './geometry';
 import { steps, quarters } from './steps';
 import { timeline, type GardenState } from './timeline';
 import { createRenderer } from './renderer';
-
-const handwriting = localFont({ src: './fonts/caveat-latin-500-normal.woff2', weight: '500' });
-
-function QuarterNames() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="-300 -300 600 600"
-      textAnchor="middle"
-      className={`${handwriting.className} ${s.quarterNames}`}
-    >
-      {quarters.map(([name], i) => (
-        <text key={name} x={i % 2 ? 142 : -142} y={i < 2 ? -45 : 66}>
-          {name}
-        </text>
-      ))}
-    </svg>
-  );
-}
 
 const drawings = garden.map(({ points, ...stroke }) => ({
   ...stroke,
@@ -145,7 +126,7 @@ export function GardenDrawingExperience() {
         last = 0;
         return;
       }
-      const ambient = !motion.matches && state.vegetation > 0;
+      const ambient = !motion.matches && state.pool > 0.86;
       const dt = last && ambient ? Math.min(0.1, (now - last) / 1000) : 0;
       last = ambient ? now : 0;
       state.wind += dt;
@@ -213,7 +194,9 @@ export function GardenDrawingExperience() {
             className={s.paper}
             role="img"
             aria-label={
-              active < 0 ? 'Blank garden paper' : `Garden through step ${active + 1}, ${steps[active].label}`
+              active < 0
+                ? 'Blank garden paper'
+                : `Garden through step ${active + 1}, ${steps[active].label}${active >= 1 ? `, ${quarters.map(([name]) => name).join(', ')}` : ''}`
             }
           >
             <canvas ref={canvas} style={{ visibility: fallback ? 'hidden' : 'visible' }} aria-hidden="true" />
@@ -233,7 +216,7 @@ export function GardenDrawingExperience() {
             >
               <div className={s.compact}>
                 <GardenStaticFallback stage={i + 1} />
-                {i >= 1 && <QuarterNames />}
+                {i >= 1 && i <= active && <QuarterNames />}
               </div>
               <a className={ethos.label} href={'#' + id} aria-label={`Step ${i + 1}, ${heading}`}>
                 <Icon strokeWidth={1.35} aria-hidden /> Step 0{i + 1}{' '}

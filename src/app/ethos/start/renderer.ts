@@ -13,7 +13,7 @@ varying vec4 ink;
 void main(){
  vec2 p=positionWidth.xy;
  float alpha=1.;
- if(motion.y>0.){
+ if(timing.z==0. && motion.y>0.){
    float h=clamp((motion.x-p.y)/motion.y,0.,1.);
    float phase=motion.z;
    float wave=wind*6.283185/(6.6+1.4*sin(phase))+phase;
@@ -21,7 +21,13 @@ void main(){
    p.x+=amplitude*h*h*(sin(wave)+.12*sin(2.*wave+h*3.))*smoothstep(timing.w,timing.w+.08,progress);
  }
  if(timing.z==3.){
-   p.y+=1.65*sin(p.x*.19-water*1.35)*smoothstep(4.,4.5,progress);
+   float phase=p.x*motion.y-water*2.25;
+   p.y=motion.x+4.*sin(phase);
+   // Align the ink width to the moving slope rather than the original mesh.
+   vec2 normal=normalize(vec2(-4.*motion.y*cos(phase),1.));
+   gl_Position=vec4((p+normal*sign(positionWidth.w)*length(positionWidth.zw)*weight)*vec2(1.,-1.)/300.,0.,1.);
+   ink=vec4(timing.xyz,alpha);
+   return;
  }
  if(timing.z==2.){
    float t=fract(water/5.+motion.z);
@@ -63,16 +69,20 @@ function mesh() {
       for (const corner of [0, 1, 2, 2, 1, 3]) {
         const side = corner % 2 ? 1 : -1;
         const d = distance + (corner >= 2 ? length : 0);
+        const pressure =
+          wave || layer === 'ripples' || layer === 'flow'
+            ? 1
+            : 1 + 0.15 * Math.sin(0.077 * d + start * 15) + 0.09 * Math.sin(0.31 * d + start);
         vertices.push(
           ...points[i + (corner >= 2 ? 1 : 0)],
-          nx * side,
-          ny * side,
+          nx * side * pressure,
+          ny * side * pressure,
           start + (d / total) * (end - start),
           d + (layer === 'flow' && (x === -4 || y === -4) ? 18 : 0),
           layer === 'flow' ? 1 : layer === 'ripples' ? 2 : wave ? 3 : 0,
           end,
-          breeze?.base ?? 0,
-          breeze?.height ?? 0,
+          breeze?.base ?? wave?.baseline ?? 0,
+          breeze?.height ?? wave?.frequency ?? 0,
           breeze?.phase ?? ripple ?? 0,
         );
       }

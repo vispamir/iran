@@ -19,9 +19,36 @@ export type Stroke = {
   width: number;
   breeze?: { base: number; height: number; phase: number };
   ripple?: number;
-  wave?: boolean;
+  wave?: { baseline: number; frequency: number };
 };
 const strokes: Stroke[] = [];
+// Sample a fixed pen drift at several scales. Keep joints anchored so that
+// retracing a stroke on reverse scroll always meets the same corner.
+function sketch(points: Point[], seed: number) {
+  const result = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i - 1];
+    const dx = points[i][0] - x,
+      dy = points[i][1] - y;
+    const length = Math.hypot(dx, dy);
+    const phase = seed * 7.13 + i * 2.31;
+    const count = Math.ceil(length / 3);
+    for (let n = 1; n < count; n++) {
+      const t = n / count,
+        d = t * length;
+      const taper = Math.min(1, d / 12, (length - d) / 12);
+      const drift =
+        taper *
+        (1.35 * Math.sin(d / 39 + phase) +
+          0.58 * Math.sin(d / 11 + 2 * phase) +
+          0.24 * Math.sin(d / 3.6 + phase) +
+          0.15 * Math.sin(d * 2.57 + phase));
+      result.push([x + dx * t - (dy / length) * drift, y + dy * t + (dx / length) * drift]);
+    }
+    result.push(points[i]);
+  }
+  return result;
+}
 function line(
   layer: Layer,
   start: number,
@@ -30,6 +57,9 @@ function line(
   width = 1.6,
   motion: Partial<Pick<Stroke, 'breeze' | 'ripple' | 'wave'>> = {},
 ) {
+  if (!motion.wave && ['boundary', 'inner', 'quarters', 'pool', 'channels', 'trunks'].includes(layer)) {
+    points = sketch(points, strokes.length);
+  }
   strokes.push({ layer, start, end, points, width, ...motion });
 }
 function sample(n: number, point: (t: number) => Point) {
@@ -76,13 +106,15 @@ for (const d of [60, 51]) {
   );
 }
 for (const i of [-1, 0, 1]) {
+  const length = i === 0 ? 66 : 52;
+  const wave = { baseline: i * 13, frequency: (4 * Math.PI) / length };
   line(
     'pool',
     2.86,
     3,
-    sample(48, (t) => [(t - 0.5) * (i === 0 ? 66 : 52), i * 13 + 3.2 * Math.sin(4 * Math.PI * t)]),
+    sample(48, (t) => [(t - 0.5) * length, wave.baseline + 4 * Math.sin(4 * Math.PI * t)]),
     2.1,
-    { wave: true },
+    { wave },
   );
   line('ripples', 4.15, 4.85, oval(0, 0, 12 * (i + 2), 12 * (i + 2), 64), 1.35, { ripple: (i + 1) / 3 });
 }
