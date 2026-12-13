@@ -35,3 +35,14 @@ test('the garden stays empty of plants and water until their drawing stages', ()
     assert.equal(Math.max(...points[1].map(Math.abs)), 237);
   }
 });
+
+test('three undulating water strokes stay inside the pool even at peak displacement', () => {
+  const waves = garden.filter((stroke) => stroke.wave);
+  assert.equal(waves.length, 3);
+  for (const { points, layer } of waves) {
+    assert.equal(layer, 'pool');
+    const heights = points.map(([, y]) => y);
+    assert.ok(Math.max(...heights) - Math.min(...heights) > 5);
+    assert.ok(points.every(([x, y]) => Math.hypot(x, Math.abs(y) + 2) < 51));
+  }
+});

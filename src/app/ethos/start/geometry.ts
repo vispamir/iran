@@ -19,6 +19,7 @@ export type Stroke = {
   width: number;
   breeze?: { base: number; height: number; phase: number };
   ripple?: number;
+  wave?: boolean;
 };
 const strokes: Stroke[] = [];
 function line(
@@ -27,7 +28,7 @@ function line(
   end: number,
   points: Point[],
   width = 1.6,
-  motion: Partial<Pick<Stroke, 'breeze' | 'ripple'>> = {},
+  motion: Partial<Pick<Stroke, 'breeze' | 'ripple' | 'wave'>> = {},
 ) {
   strokes.push({ layer, start, end, points, width, ...motion });
 }
@@ -79,11 +80,9 @@ for (const i of [-1, 0, 1]) {
     'pool',
     2.86,
     3,
-    [
-      [-17 + i * 5, i * 7],
-      [17 + i * 5, i * 7],
-    ],
-    1.25,
+    sample(48, (t) => [(t - 0.5) * (i === 0 ? 66 : 52), i * 13 + 3.2 * Math.sin(4 * Math.PI * t)]),
+    2.1,
+    { wave: true },
   );
   line('ripples', 4.15, 4.85, oval(0, 0, 12 * (i + 2), 12 * (i + 2), 64), 1.35, { ripple: (i + 1) / 3 });
 }
@@ -101,10 +100,10 @@ for (const [x, y] of [
   }
 }
 for (const [i, [x, base]] of [
-  [-167, -75],
-  [164, 194],
+  [-167, -87],
+  [164, 219],
   [109, -93],
-  [-107, 178],
+  [-107, 195],
 ].entries()) {
   const height = i < 2 ? 131 : 103;
   const start = 3 + i * 0.14;
@@ -128,7 +127,7 @@ for (const [i, [x, base]] of [
 }
 for (const [i, [x, y]] of [
   [-94, -151],
-  [174, -92],
+  [174, -105],
   [-174, 110],
   [88, 112],
 ].entries()) {

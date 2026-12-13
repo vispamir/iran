@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Sprout, Apple, Play, Globe } from 'lucide-react';
+import { Sprout } from 'lucide-react';
 import ethos from '../ethos.module.css';
 import s from './garden.module.css';
 import { Pavilion } from './Pavilion';
@@ -90,18 +91,26 @@ function GardenDownloadCTA() {
         beautiful in your garden.
       </p>
       <p>Continue your journey with the Iranian Ethos app.</p>
-      <ul>
+      <ul aria-label="Iranian Ethos app availability">
+        {/* Platform marks from Simple Icons (CC0). */}
         {[
-          { icon: Apple, name: 'Download on the App Store' },
-          { icon: Play, name: 'Get it on Google Play' },
-          { icon: Globe, name: 'Open the PWA' },
-        ].map(({ icon: Icon, name }) => (
+          { icon: 'apple', action: 'Download on the', name: 'App Store' },
+          { icon: 'googleplay', action: 'GET IT ON', name: 'Google Play' },
+          { icon: 'pwa', action: 'Open the', name: 'PWA' },
+        ].map(({ icon, action, name }) => (
           <li key={name}>
-            <Icon aria-hidden strokeWidth={1.5} />
-            <span>
-              {name}
-              <small>Currently unavailable</small>
-            </span>
+            <button type="button" disabled>
+              <Image
+                src={`/images/ethos/platforms/${icon}.svg`}
+                width={icon === 'pwa' ? 44 : 30}
+                height={32}
+                alt=""
+              />
+              <span>
+                <small>{action}</small> {name}
+              </span>
+            </button>
+            <small>Currently unavailable</small>
           </li>
         ))}
       </ul>

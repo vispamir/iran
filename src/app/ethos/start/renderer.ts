@@ -20,6 +20,9 @@ void main(){
    float amplitude=motion.y>50.?3.:.65;
    p.x+=amplitude*h*h*(sin(wave)+.12*sin(2.*wave+h*3.))*smoothstep(timing.w,timing.w+.08,progress);
  }
+ if(timing.z==3.){
+   p.y+=1.65*sin(p.x*.19-water*1.35)*smoothstep(4.,4.5,progress);
+ }
  if(timing.z==2.){
    float t=fract(water/5.+motion.z);
    p*= (3.+46.*t)/length(p);
@@ -40,14 +43,14 @@ void main(){
    float d=mod(ink.y-water*6.,42.);
    alpha*=.55*smoothstep(0.,2.,d)*(1.-smoothstep(17.,19.,d));
  }
- if(ink.z<1.5 && ink.x>progress) discard;
+ if(ink.z!=2. && ink.x>progress) discard;
  gl_FragColor=vec4(color,alpha);
 }`;
 
 // Tessellate once. Interpolated arc length reveals even very long edges continuously.
 function mesh() {
   const vertices: number[] = [];
-  for (const { points, width, start, end, breeze, layer, ripple } of garden) {
+  for (const { points, width, start, end, breeze, layer, ripple, wave } of garden) {
     const lengths = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
     const total = lengths.reduce((a, b) => a + b, 0);
     let distance = 0;
@@ -66,7 +69,7 @@ function mesh() {
           ny * side,
           start + (d / total) * (end - start),
           d + (layer === 'flow' && (x === -4 || y === -4) ? 18 : 0),
-          layer === 'flow' ? 1 : layer === 'ripples' ? 2 : 0,
+          layer === 'flow' ? 1 : layer === 'ripples' ? 2 : wave ? 3 : 0,
           end,
           breeze?.base ?? 0,
           breeze?.height ?? 0,

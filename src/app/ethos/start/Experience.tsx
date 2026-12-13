@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import localFont from 'next/font/local';
 import { ArrowDown, Check } from 'lucide-react';
 import ethos from '../ethos.module.css';
 import s from './garden.module.css';
@@ -7,6 +8,25 @@ import { garden } from './geometry';
 import { steps, quarters } from './steps';
 import { timeline, type GardenState } from './timeline';
 import { createRenderer } from './renderer';
+
+const handwriting = localFont({ src: './fonts/caveat-latin-500-normal.woff2', weight: '500' });
+
+function QuarterNames() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="-300 -300 600 600"
+      textAnchor="middle"
+      className={`${handwriting.className} ${s.quarterNames}`}
+    >
+      {quarters.map(([name], i) => (
+        <text key={name} x={i % 2 ? 142 : -142} y={i < 2 ? -45 : 66}>
+          {name}
+        </text>
+      ))}
+    </svg>
+  );
+}
 
 const drawings = garden.map(({ points, ...stroke }) => ({
   ...stroke,
@@ -198,6 +218,7 @@ export function GardenDrawingExperience() {
           >
             <canvas ref={canvas} style={{ visibility: fallback ? 'hidden' : 'visible' }} aria-hidden="true" />
             {fallback && <GardenStaticFallback stage={active + 1} />}
+            {active >= 1 && <QuarterNames />}
             <span>0{current + 1} / 05</span>
           </div>
         </div>
@@ -212,6 +233,7 @@ export function GardenDrawingExperience() {
             >
               <div className={s.compact}>
                 <GardenStaticFallback stage={i + 1} />
+                {i >= 1 && <QuarterNames />}
               </div>
               <a className={ethos.label} href={'#' + id} aria-label={`Step ${i + 1}, ${heading}`}>
                 <Icon strokeWidth={1.35} aria-hidden /> Step 0{i + 1}{' '}
