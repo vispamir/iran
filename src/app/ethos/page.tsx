@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   ArrowRight, ChevronDown, CircleDashed, DoorOpen, Globe, Heart,
   Infinity as InfinityIcon, Layers, Leaf, MoonStar, Mountain, Scale,
@@ -9,7 +8,6 @@ import {
 import { copy } from './copy';
 import styles from './ethos.module.css';
 
-const sections = ['the-ethos', 'values', 'manifesto', 'voices'];
 const distinctionIcons = [Leaf, MoonStar, Layers];
 const valueIcons = [null, Sun, Mountain, DoorOpen, Heart, InfinityIcon, Wind, CircleDashed];
 const principleIcons = [Globe, Users, Scale, Sprout];
@@ -65,22 +63,6 @@ export default function EthosPage() {
   return (
     <div className={styles.page}>
       <div className={styles.shell}>
-        <header className={styles.header}>
-          <div className={styles.brand}>
-            <Link href="/" className={styles.home}>IRAN, <em>Unfolded</em></Link>
-            <a href="#the-ethos" className={styles.wordmark}><Sprout aria-hidden="true" />{copy.title}</a>
-          </div>
-          <nav aria-label={copy.navigationLabel} className={styles.nav}>
-            {sections.map((id, index) => <a key={id} href={`#${id}`}>{copy.navigation[index]}</a>)}
-          </nav>
-          <div className={styles.headerActions}>
-            <a href="#begin" className={styles.button}>{copy.begin}</a>
-            <span className={styles.language} aria-label="English">
-              <Globe aria-hidden="true" /> EN
-            </span>
-          </div>
-        </header>
-
         <section id="the-ethos" className={styles.hero} aria-labelledby="ethos-title">
           <div className={styles.heroCopy}>
             <p className={styles.label}>{copy.eyebrow}</p>

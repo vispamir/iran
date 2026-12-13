@@ -5,9 +5,6 @@ export const copy = {
   introduction: 'You don’t have to be born Iranian to embrace an Iranian way of being.',
   distinctions: ['Not a nationality.', 'Not a religion.', 'Not an ideology.'],
   heroClosing: 'A way of being human, inspired by Iran.',
-  navigationLabel: 'Ethos navigation',
-  navigation: ['The Ethos', 'Values', 'Manifesto', 'Voices'],
-  begin: 'Begin',
   essenceLabel: 'The essence',
   essenceTitle: 'A timeless way of being human.',
   essence: [
