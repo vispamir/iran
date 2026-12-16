@@ -14,8 +14,8 @@ export type Festival = {
 export const festivals: readonly Festival[] = [
   {
     id: 'nowruz', name: 'Nowruz', region: 'Kurdistan',
-    image: '/images/heritage/nowruz-v2.webp',
-    alt: 'A spring gathering with torches and a circle dance around a fire in a mountain village',
+    image: '/images/heritage/nowruz-circle-daf.avif',
+    alt: 'Dancers face the Nowruz bonfire as three musicians play the daf and villagers watch from stone terraces.',
     mapPoint: [177, 220],
     description: 'An ancient new-year celebration takes a distinct local form in the Zagros, where communities welcome spring with fire, music and circle dances. Shared movement turns seasonal renewal into a gathering of neighbours and generations.',
     source: 'https://www.iranicaonline.org/articles/festivals-index/festivals-v-kurdish-sunni/',
